@@ -1,0 +1,1132 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NexusAI Hub - Premium AI Tools Directory & Video Blog</title>
+  
+  <!-- Modern Fonts: Space Grotesk for Tech Headings & Plus Jakarta Sans for body -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  
+  <!-- Alpine.js for interactive state management -->
+  <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            tech: ['"Space Grotesk"', 'sans-serif'],
+            sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+          },
+          colors: {
+            // High-End Cyberpunk & Dark Tech Palettes
+            cyber: {
+              bg: '#0B0F19',
+              card: '#161D30',
+              accent: '#00F0FF', // Cyan Glow
+              secondary: '#FF007A', // Neon Pink
+              text: '#F3F4F6',
+            },
+            amethyst: {
+              bg: '#0F0926',
+              card: '#1A123C',
+              accent: '#BD00FF', // Purple Glow
+              secondary: '#00FFE0', // Cyan Accent
+              text: '#F5F3FF',
+            },
+            matrix: {
+              bg: '#070F0A',
+              card: '#101F15',
+              accent: '#39FF14', // Matrix Green Glow
+              secondary: '#E6FB04', // Neon Yellow
+              text: '#ECFDF5',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  
+  <style>
+    /* Premium glow effects and smooth transitions */
+    .glow-cyan:hover {
+      box-shadow: 0 0 20px rgba(0, 240, 255, 0.35);
+    }
+    .glow-purple:hover {
+      box-shadow: 0 0 20px rgba(189, 0, 255, 0.35);
+    }
+    .glow-green:hover {
+      box-shadow: 0 0 20px rgba(57, 255, 20, 0.35);
+    }
+    
+    [contenteditable="true"]:focus {
+      outline: 2px dashed rgba(255, 255, 255, 0.5);
+      outline-offset: 4px;
+      background-color: rgba(255, 255, 255, 0.05);
+    }
+
+    .custom-scrollbar::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    .custom-scrollbar::-webkit-scrollbar-thumb {
+      background-color: rgba(255, 255, 255, 0.15);
+      border-radius: 9999px;
+    }
+    .glass-panel {
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+  </style>
+</head>
+<body 
+  x-data="{ 
+    editMode: true,
+    theme: 'cyber',
+    searchQuery: '',
+    toolFilter: 'all',
+    savedCount: 0,
+    notification: '',
+    showBookmarksModal: false,
+    showWorkflowModal: false,
+    
+    // Workflow Custom Steps States
+    activeStep: 1,
+    
+    // Video Player State
+    currentVideo: {
+      title: 'How to Build an AI Avatar under 5 Minutes (Free Tool Tutorial)',
+      url: 'https://www.youtube.com/embed/dQw4w9WgXcQ', // Placeholder/embed structure
+      creator: 'TechVision AI',
+      views: '12.4K views',
+      duration: '08:42',
+      desc: 'Learn how to generate premium digital speaking avatars for free using current generative web engines. Completely step-by-step guide for beginners.'
+    },
+
+    // Customizer Dynamic Variables
+    heroHeading: 'Discover the World\'s Best Free AI Tools & Daily Tech Intel',
+    heroSub: 'Explore filterable lists, watch detailed dynamic video tutorials, and master step-by-step artificial intelligence strategies in minutes.',
+    heroBtnText: 'Explore Free AI Tools',
+    
+    // Notification Toast Trigger
+    triggerToast(message) {
+      this.notification = message;
+      setTimeout(() => { this.notification = '' }, 3500);
+    },
+    
+    // Dynamic Color Class Utilities based on Visual Customizer Theme
+    getThemeBg() {
+      if (this.theme === 'cyber') return 'bg-cyber-bg text-cyber-text';
+      if (this.theme === 'amethyst') return 'bg-amethyst-bg text-amethyst-text';
+      if (this.theme === 'matrix') return 'bg-matrix-bg text-matrix-text';
+    },
+
+    getCardBg() {
+      if (this.theme === 'cyber') return 'bg-cyber-card border-gray-800';
+      if (this.theme === 'amethyst') return 'bg-amethyst-card border-purple-950/40';
+      if (this.theme === 'matrix') return 'bg-matrix-card border-emerald-950/40';
+    },
+
+    getAccentColor() {
+      if (this.theme === 'cyber') return 'text-cyber-accent';
+      if (this.theme === 'amethyst') return 'text-amethyst-accent';
+      if (this.theme === 'matrix') return 'text-matrix-accent';
+    },
+
+    getSecondaryColor() {
+      if (this.theme === 'cyber') return 'text-cyber-secondary';
+      if (this.theme === 'amethyst') return 'text-amethyst-secondary';
+      if (this.theme === 'matrix') return 'text-matrix-secondary';
+    },
+
+    getAccentBg() {
+      if (this.theme === 'cyber') return 'bg-cyber-accent hover:shadow-[0_0_15px_#00F0FF]';
+      if (this.theme === 'amethyst') return 'bg-amethyst-accent hover:shadow-[0_0_15px_#BD00FF]';
+      if (this.theme === 'matrix') return 'bg-matrix-accent hover:shadow-[0_0_15px_#39FF14]';
+    },
+
+    getAccentBorder() {
+      if (this.theme === 'cyber') return 'border-cyber-accent';
+      if (this.theme === 'amethyst') return 'border-amethyst-accent';
+      if (this.theme === 'matrix') return 'border-matrix-accent';
+    },
+
+    // Bookmarking system logic
+    toggleBookmark(toolName) {
+      this.savedCount++;
+      this.triggerToast('Bookmarked & Saved: ' + toolName);
+    },
+
+    // Export Clean Code logic
+    exportSite() {
+      this.editMode = false;
+      this.$nextTick(() => {
+        const clone = document.documentElement.cloneNode(true);
+        const customizerUi = clone.querySelector('#customizer-ui');
+        if (customizerUi) customizerUi.remove();
+        
+        clone.querySelectorAll('[contenteditable]').forEach(el => {
+          el.removeAttribute('contenteditable');
+          el.removeAttribute('spellcheck');
+        });
+
+        const htmlContent = '<!DOCTYPE html>\n' + clone.outerHTML;
+        const blob = new Blob([htmlContent], { type: 'text/html' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'nexus_custom_ai_site.html';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        
+        this.editMode = true;
+        this.triggerToast('Your fully customized AI Website Code is downloaded successfully!');
+      });
+    }
+  }"
+  :class="getThemeBg()"
+  class="font-sans antialiased transition-colors duration-500 ease-in-out selection:bg-white selection:text-black"
+>
+
+  <!-- CUSTOMIZER SIDEBAR / FLOATING CONTROL PANEL -->
+  <div id="customizer-ui" class="fixed bottom-6 right-6 z-50 flex flex-col gap-4 max-w-sm w-[90%] bg-gray-950 text-white shadow-2xl rounded-2xl p-5 border border-gray-800 glass-panel" x-show="editMode" style="display: none;">
+    <div class="flex justify-between items-center border-b border-gray-800 pb-3">
+      <div class="flex items-center gap-2">
+        <span class="w-3 h-3 rounded-full bg-cyan-400 animate-ping"></span>
+        <h4 class="font-bold font-tech text-xs uppercase tracking-widest">NexusAI Creator Workspace</h4>
+      </div>
+      <button @click="editMode = false" class="text-xs text-gray-400 hover:text-white transition">Hide</button>
+    </div>
+
+    <!-- Theme presets switcher -->
+    <div>
+      <span class="text-[10px] font-semibold text-gray-400 uppercase tracking-wider block mb-2">Aesthetic Tech Engine:</span>
+      <div class="grid grid-cols-3 gap-2">
+        <button @click="theme = 'cyber'" :class="{'ring-2 ring-cyan-400': theme === 'cyber'}" class="bg-[#0B0F19] text-[#00F0FF] py-2 px-1 text-[10px] font-semibold rounded border border-cyan-950">Cyber Neon</button>
+        <button @click="theme = 'amethyst'" :class="{'ring-2 ring-purple-500': theme === 'amethyst'}" class="bg-[#0F0926] text-[#BD00FF] py-2 px-1 text-[10px] font-semibold rounded border border-purple-950">Deep Amethyst</button>
+        <button @click="theme = 'matrix'" :class="{'ring-2 ring-green-400': theme === 'matrix'}" class="bg-[#070F0A] text-[#39FF14] py-2 px-1 text-[10px] font-semibold rounded border border-emerald-950">Matrix Glow</button>
+      </div>
+    </div>
+
+    <!-- Interactive Inputs for quick editing -->
+    <div class="space-y-2">
+      <div>
+        <label class="text-[10px] font-semibold text-gray-400 uppercase tracking-wider block mb-1">Hero Callout Text:</label>
+        <input type="text" x-model="heroHeading" class="w-full text-xs p-2 rounded border border-gray-800 bg-gray-900 focus:ring-1 focus:ring-cyan-400 text-white">
+      </div>
+      <div>
+        <label class="text-[10px] font-semibold text-gray-400 uppercase tracking-wider block mb-1">Hero Button Label:</label>
+        <input type="text" x-model="heroBtnText" class="w-full text-xs p-2 rounded border border-gray-800 bg-gray-900 focus:ring-1 focus:ring-cyan-400 text-white">
+      </div>
+    </div>
+
+    <!-- Action Buttons for outputting fully standalone workspace codes -->
+    <div class="space-y-2 pt-2 border-t border-gray-800">
+      <button 
+        @click="exportSite()" 
+        class="w-full flex items-center justify-center gap-2 bg-gradient-to-r from-blue-600 to-cyan-500 hover:from-blue-700 hover:to-cyan-600 text-white font-semibold py-2.5 px-4 rounded-lg text-xs transition-all shadow-lg"
+      >
+        <i data-lucide="download" class="w-4 h-4"></i>
+        Export Standalone 2026 Website Code
+      </button>
+      <p class="text-[9px] text-gray-400 text-center">Double-click on text blocks inside the page to modify them directly.</p>
+    </div>
+  </div>
+
+  <!-- Workspace Re-entry Floating Trigger -->
+  <button 
+    @click="editMode = true" 
+    class="fixed bottom-6 right-6 z-50 bg-white text-black text-xs tracking-wider uppercase font-bold py-3 px-6 rounded-full shadow-2xl flex items-center gap-2 hover:bg-gray-100 transition-all border border-gray-200"
+    x-show="!editMode"
+    style="display: none;"
+  >
+    <i data-lucide="cog" class="w-4 h-4 animate-spin"></i>
+    Customize Site Editor
+  </button>
+
+  <!-- Toast System -->
+  <div 
+    x-show="notification !== ''" 
+    x-transition:enter="transition ease-out duration-300"
+    x-transition:enter-start="opacity-0 transform translate-y-4"
+    x-transition:enter-end="opacity-100 transform translate-y-0"
+    x-transition:leave="transition ease-in duration-200"
+    x-transition:leave-start="opacity-100 transform translate-y-0"
+    x-transition:leave-end="opacity-0 transform translate-y-4"
+    class="fixed bottom-24 left-1/2 -translate-x-1/2 z-50 bg-gray-900 text-white border border-gray-700 text-xs py-3 px-6 rounded-full shadow-xl flex items-center gap-3"
+    style="display: none;"
+  >
+    <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-ping"></span>
+    <span x-text="notification" class="font-medium"></span>
+  </div>
+
+  <!-- NAVIGATION HEADER -->
+  <header class="border-b border-white/10 backdrop-blur-md sticky top-0 z-40 bg-transparent">
+    <div class="max-w-7xl mx-auto px-6 h-20 flex justify-between items-center">
+      
+      <!-- Premium Tech Logo -->
+      <a href="#" class="flex items-center gap-2 group">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-blue-500 via-purple-600 to-pink-500 flex items-center justify-center text-white font-extrabold shadow-lg shadow-purple-950/50">
+          <span class="font-tech text-lg">N</span>
+        </div>
+        <div class="flex flex-col">
+          <span class="font-tech text-base md:text-lg font-bold tracking-widest text-white leading-none">NEXUS<span :class="getAccentColor()">AI</span></span>
+          <span class="text-[9px] uppercase tracking-[0.25em] text-gray-400">2026 Core Intelligence</span>
+        </div>
+      </a>
+
+      <!-- Desktop Links -->
+      <nav class="hidden lg:flex items-center space-x-8 text-xs uppercase tracking-widest font-bold font-tech">
+        <a href="#workflow" class="hover:text-white transition opacity-70 hover:opacity-100">Workflow Guide</a>
+        <a href="#directory" class="hover:text-white transition opacity-70 hover:opacity-100">AI Tool Directory</a>
+        <a href="#video-player-section" class="hover:text-white transition opacity-70 hover:opacity-100">Video Tutorials</a>
+        <a href="#tech-blog" class="hover:text-white transition opacity-70 hover:opacity-100">Tech Journal</a>
+      </nav>
+
+      <!-- Right Actions: Saved Bookmark counter and Start Guide -->
+      <div class="flex items-center gap-4">
+        <button @click="showBookmarksModal = true" class="relative p-2.5 bg-white/5 hover:bg-white/10 rounded-xl transition border border-white/10 flex items-center gap-2">
+          <i data-lucide="bookmark-check" class="w-4 h-4 text-cyan-400"></i>
+          <span class="text-xs font-bold font-tech hidden sm:inline text-white">Bookmarks</span>
+          <span 
+            class="px-2 py-0.5 bg-gradient-to-r from-cyan-400 to-blue-500 text-black rounded-md text-[10px] font-bold"
+            x-text="savedCount"
+          >0</span>
+        </button>
+
+        <a href="#directory" :class="getAccentBg()" class="px-5 py-2.5 rounded-xl text-xs uppercase tracking-widest font-extrabold text-black font-tech transition-all">
+          Find Tools
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <!-- HERO INTRO BANNER -->
+  <section class="relative py-20 lg:py-32 overflow-hidden border-b border-white/5">
+    <!-- Neon grid background simulator -->
+    <div class="absolute inset-0 opacity-10 pointer-events-none bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-blue-900/40 via-transparent to-transparent"></div>
+    
+    <div class="max-w-7xl mx-auto px-6 grid grid-cols-1 lg:grid-cols-12 gap-12 items-center relative z-10">
+      
+      <!-- Left Hero Typography -->
+      <div class="lg:col-span-7 space-y-8">
+        <div class="inline-flex items-center gap-2 bg-white/5 border border-white/10 rounded-full px-4 py-1.5 text-[10px] uppercase tracking-widest font-bold">
+          <span class="w-2 h-2 rounded-full bg-cyan-400 animate-pulse"></span>
+          <span class="text-gray-300">Ultimate Free AI & Tech Encyclopedia</span>
+        </div>
+        
+        <h1 class="text-4xl md:text-6xl font-tech font-extrabold tracking-tight leading-none text-white" x-text="heroHeading" contenteditable="true" spellcheck="false">
+          Discover the World's Best Free AI Tools & Daily Tech Intel
+        </h1>
+        
+        <p class="text-sm md:text-base leading-relaxed text-gray-400 max-w-2xl font-light" x-text="heroSub" contenteditable="true" spellcheck="false">
+          Explore filterable lists, watch detailed dynamic video tutorials, and master step-by-step artificial intelligence strategies in minutes.
+        </p>
+
+        <!-- CTA Buttons -->
+        <div class="flex flex-wrap gap-4 pt-2">
+          <a href="#directory" :class="getAccentBg()" class="px-8 py-4 rounded-xl text-xs uppercase tracking-widest font-extrabold text-black transition-all font-tech flex items-center gap-2">
+            <i data-lucide="layers" class="w-4 h-4"></i>
+            <span x-text="heroBtnText">Explore Free AI Tools</span>
+          </a>
+          <a href="#workflow" class="px-8 py-4 rounded-xl text-xs uppercase tracking-widest font-extrabold text-white bg-white/5 hover:bg-white/10 transition border border-white/10 font-tech flex items-center gap-2">
+            <i data-lucide="sparkles" class="w-4 h-4"></i>
+            Step-by-Step AI Guide
+          </a>
+        </div>
+
+        <!-- 2026 Core Stats Widget -->
+        <div class="grid grid-cols-3 gap-4 pt-8 border-t border-white/10">
+          <div>
+            <div class="text-2xl md:text-3xl font-tech font-extrabold text-white">250+</div>
+            <div class="text-[10px] uppercase tracking-widest text-gray-400">Free Tools Catalog</div>
+          </div>
+          <div>
+            <div class="text-2xl md:text-3xl font-tech font-extrabold text-white">100%</div>
+            <div class="text-[10px] uppercase tracking-widest text-gray-400">Step-by-step Methods</div>
+          </div>
+          <div>
+            <div class="text-2xl md:text-3xl font-tech font-extrabold text-white">4K</div>
+            <div class="text-[10px] uppercase tracking-widest text-gray-400">Video Content Hub</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Promo Video / Graphic Card -->
+      <div class="lg:col-span-5 relative">
+        <div class="absolute -inset-1 rounded-2xl bg-gradient-to-r from-cyan-500 via-purple-600 to-pink-500 opacity-30 blur-xl"></div>
+        <div class="relative rounded-2xl border border-white/10 p-4 overflow-hidden shadow-2xl" :class="getCardBg()">
+          <div class="flex items-center justify-between mb-3">
+            <div class="flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-red-500"></span>
+              <span class="w-2.5 h-2.5 rounded-full bg-yellow-500"></span>
+              <span class="w-2.5 h-2.5 rounded-full bg-green-500"></span>
+            </div>
+            <span class="text-[10px] font-tech text-gray-400 uppercase tracking-widest">Live Editor Console</span>
+          </div>
+          <div class="aspect-video bg-gray-900 rounded-lg overflow-hidden relative group">
+            <img src="https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?auto=format&fit=crop&q=80&w=600" alt="Futuristic interface" class="w-full h-full object-cover">
+            <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent flex flex-col justify-end p-4">
+              <span class="text-[10px] uppercase font-tech text-cyan-400 tracking-wider">Tutorial of the Week</span>
+              <h4 class="text-sm font-bold font-tech text-white leading-tight">Master Midjourney & Stable Diffusion Free Alternatives</h4>
+            </div>
+            <a href="#video-player-section" class="absolute inset-0 flex items-center justify-center bg-black/40 group-hover:bg-black/60 transition-colors">
+              <div class="w-14 h-14 rounded-full bg-white text-black flex items-center justify-center shadow-lg group-hover:scale-110 transition-transform">
+                <i data-lucide="play" class="w-6 h-6 fill-current ml-1"></i>
+              </div>
+            </a>
+          </div>
+          <div class="mt-4 flex items-center justify-between text-xs text-gray-400">
+            <span class="flex items-center gap-1"><i data-lucide="clock" class="w-3.5 h-3.5 text-cyan-400"></i> Up-to-date for 2026</span>
+            <span class="flex items-center gap-1"><i data-lucide="thumbs-up" class="w-3.5 h-3.5 text-cyan-400"></i> No Sign-ups Needed</span>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- STEP-BY-STEP INTERACTIVE WORKFLOW WIZARD -->
+  <section id="workflow" class="py-24 border-b border-white/5 bg-black/40 relative">
+    <div class="max-w-7xl mx-auto px-6">
+      
+      <div class="text-center max-w-2xl mx-auto mb-16 space-y-4">
+        <div class="inline-flex items-center gap-1.5 bg-white/5 border border-white/10 rounded-full px-3 py-1 text-[10px] uppercase tracking-wider text-cyan-400 font-bold">
+          <i data-lucide="route" class="w-3.5 h-3.5"></i> Step-By-Step Workflow Builder
+        </div>
+        <h2 class="text-3xl md:text-4xl font-tech font-extrabold text-white">How to Create Content with Free AI Tools</h2>
+        <p class="text-xs text-gray-400 leading-relaxed font-light">
+          Aap free AI tools ko aik sequential step-by-step process mein integrate kar ke premium videos aur articles automatically kaise generate kar sakte hain? Choose a step to read how!
+        </p>
+      </div>
+
+      <!-- Steps Selector Row -->
+      <div class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-8">
+        
+        <!-- Step 1 Trigger -->
+        <button 
+          @click="activeStep = 1" 
+          :class="activeStep === 1 ? 'border-cyan-500 bg-white/10 shadow-lg' : 'border-white/10 bg-white/5 opacity-70 hover:opacity-100'"
+          class="flex items-start gap-4 p-5 rounded-2xl border transition-all text-left group"
+        >
+          <div class="w-8 h-8 rounded-lg flex items-center justify-center font-bold font-tech text-xs" :class="activeStep === 1 ? 'bg-cyan-400 text-black' : 'bg-white/10 text-white'">1</div>
+          <div>
+            <h4 class="font-bold text-xs uppercase tracking-wider text-white">Stage 1: Scripting</h4>
+            <p class="text-[10px] text-gray-400 mt-1">Write premium story & prompts</p>
+          </div>
+        </button>
+
+        <!-- Step 2 Trigger -->
+        <button 
+          @click="activeStep = 2" 
+          :class="activeStep === 2 ? 'border-purple-500 bg-white/10 shadow-lg' : 'border-white/10 bg-white/5 opacity-70 hover:opacity-100'"
+          class="flex items-start gap-4 p-5 rounded-2xl border transition-all text-left group"
+        >
+          <div class="w-8 h-8 rounded-lg flex items-center justify-center font-bold font-tech text-xs" :class="activeStep === 2 ? 'bg-purple-400 text-black' : 'bg-white/10 text-white'">2</div>
+          <div>
+            <h4 class="font-bold text-xs uppercase tracking-wider text-white">Stage 2: Voiceover</h4>
+            <p class="text-[10px] text-gray-400 mt-1">Convert text to high-res speech</p>
+          </div>
+        </button>
+
+        <!-- Step 3 Trigger -->
+        <button 
+          @click="activeStep = 3" 
+          :class="activeStep === 3 ? 'border-pink-500 bg-white/10 shadow-lg' : 'border-white/10 bg-white/5 opacity-70 hover:opacity-100'"
+          class="flex items-start gap-4 p-5 rounded-2xl border transition-all text-left group"
+        >
+          <div class="w-8 h-8 rounded-lg flex items-center justify-center font-bold font-tech text-xs" :class="activeStep === 3 ? 'bg-pink-400 text-black' : 'bg-white/10 text-white'">3</div>
+          <div>
+            <h4 class="font-bold text-xs uppercase tracking-wider text-white">Stage 3: Graphics</h4>
+            <p class="text-[10px] text-gray-400 mt-1">Generate dynamic hyper-art</p>
+          </div>
+        </button>
+
+        <!-- Step 4 Trigger -->
+        <button 
+          @click="activeStep = 4" 
+          :class="activeStep === 4 ? 'border-emerald-500 bg-white/10 shadow-lg' : 'border-white/10 bg-white/5 opacity-70 hover:opacity-100'"
+          class="flex items-start gap-4 p-5 rounded-2xl border transition-all text-left group"
+        >
+          <div class="w-8 h-8 rounded-lg flex items-center justify-center font-bold font-tech text-xs" :class="activeStep === 4 ? 'bg-emerald-400 text-black' : 'bg-white/10 text-white'">4</div>
+          <div>
+            <h4 class="font-bold text-xs uppercase tracking-wider text-white">Stage 4: Rendering</h4>
+            <p class="text-[10px] text-gray-400 mt-1">Synthesize into fully finished videos</p>
+          </div>
+        </button>
+
+      </div>
+
+      <!-- Active Stage Detailed View -->
+      <div class="p-8 rounded-3xl border border-white/10 bg-white/5 backdrop-blur-md relative" :class="getCardBg()">
+        
+        <!-- Background Ambient Glow behind active stage -->
+        <div class="absolute inset-0 bg-gradient-to-r opacity-5 rounded-3xl pointer-events-none" :class="activeStep === 1 ? 'from-cyan-500' : activeStep === 2 ? 'from-purple-500' : activeStep === 3 ? 'from-pink-500' : 'from-emerald-500'"></div>
+
+        <!-- Stage Content 1 -->
+        <div x-show="activeStep === 1" class="grid grid-cols-1 lg:grid-cols-2 gap-8 items-center" style="display: none;">
+          <div class="space-y-4">
+            <span class="text-xs font-tech text-cyan-400 font-bold uppercase tracking-widest">Step 1: Ideation & Professional Scripting</span>
+            <h3 class="text-2xl font-tech font-extrabold text-white">Drafting High-Conversion YouTube & Blog Scripts</h3>
+            <p class="text-xs text-gray-300 leading-relaxed font-light">
+              AI blogging aur video script writing ka sabse behtareen tareeqa yeh hai ke aap dynamic structure prompt templates istemal karein. ChatGPT ya Claude ka premium tier (free limits ke sath) use kar ke hooks aur main points likhein.
+            </p>
+            <div class="p-4 bg-white/5 rounded-xl border border-white/5 space-y-2">
+              <span class="text-[10px] uppercase font-tech text-gray-400 tracking-wider">Recommended Free Tools:</span>
+              <div class="flex flex-wrap gap-2">
+                <span class="px-2.5 py-1 bg-cyan-500/10 text-cyan-400 text-[10px] font-bold rounded-md">ChatGPT Free Tier</span>
+                <span class="px-2.5 py-1 bg-cyan-500/10 text-cyan-400 text-[10px] font-bold rounded-md">Claude 3.5 Sonnet (Free Limits)</span>
+                <span class="px-2.5 py-1 bg-cyan-500/10 text-cyan-400 text-[10px] font-bold rounded-md">CoPilot Tech</span>
+              </div>
+            </div>
+          </div>
+          <div class="rounded-2xl overflow-hidden aspect-video border border-white/10 shadow-lg relative bg-gray-900">
+            <img src="https://images.unsplash.com/photo-1542435503-956c469947f6?auto=format&fit=crop&q=80&w=600" class="w-full h-full object-cover">
+          </div>
+        </div>
+
+        <!-- Stage Content 2 -->
+        <div x-show="activeStep === 2" class="grid grid-cols-1 lg:grid-cols-2 gap-8 items-center" style="display: none;">
+          <div class="space-y-4">
+            <span class="text-xs font-tech text-purple-400 font-bold uppercase tracking-widest">Step 2: Realistic Text-To-Speech Synthesis</span>
+            <h3 class="text-2xl font-tech font-extrabold text-white">Converting Scripts Into Stunning Human-Like Voices</h3>
+            <p class="text-xs text-gray-300 leading-relaxed font-light">
+              Robot voices se bachein. Aajkal ke modern 2026 AI systems robotic sounds ke bajaye natural human breathes, pauses aur accents generate kar sakte hain. Custom voice training templates free methods ke zarye access karein.
+            </p>
+            <div class="p-4 bg-white/5 rounded-xl border border-white/5 space-y-2">
+              <span class="text-[10px] uppercase font-tech text-gray-400 tracking-wider">Recommended Free Tools:</span>
+              <div class="flex flex-wrap gap-2">
+                <span class="px-2.5 py-1 bg-purple-500/10 text-purple-400 text-[10px] font-bold rounded-md">ElevenLabs (Free tier)</span>
+                <span class="px-2.5 py-1 bg-purple-500/10 text-purple-400 text-[10px] font-bold rounded-md">TTSMaker Pro</span>
+                <span class="px-2.5 py-1 bg-purple-500/10 text-purple-400 text-[10px] font-bold rounded-md">PlayHT (Basic tier)</span>
+              </div>
+            </div>
+          </div>
+          <div class="rounded-2xl overflow-hidden aspect-video border border-white/10 shadow-lg relative bg-gray-900">
+            <img src="https://images.unsplash.com/photo-1478737270239-2f02b77fc618?auto=format&fit=crop&q=80&w=600" class="w-full h-full object-cover">
+          </div>
+        </div>
+
+        <!-- Stage Content 3 -->
+        <div x-show="activeStep === 3" class="grid grid-cols-1 lg:grid-cols-2 gap-8 items-center" style="display: none;">
+          <div class="space-y-4">
+            <span class="text-xs font-tech text-pink-400 font-bold uppercase tracking-widest">Step 3: Cinematic Concept Art Creation</span>
+            <h3 class="text-2xl font-tech font-extrabold text-white">Generating Breathtaking 4K Visual Assets</h3>
+            <p class="text-xs text-gray-300 leading-relaxed font-light">
+              Midjourney is paid, par modern open-source neural models aapko free unlimited 4K generation ki sahoolat dete hain. Prompt structures seekhein taake real expressions aur neon cinematic lightning effect achieve ho sake.
+            </p>
+            <div class="p-4 bg-white/5 rounded-xl border border-white/5 space-y-2">
+              <span class="text-[10px] uppercase font-tech text-gray-400 tracking-wider">Recommended Free Tools:</span>
+              <div class="flex flex-wrap gap-2">
+                <span class="px-2.5 py-1 bg-pink-500/10 text-pink-400 text-[10px] font-bold rounded-md">Stable Diffusion (SeaArt)</span>
+                <span class="px-2.5 py-1 bg-pink-500/10 text-pink-400 text-[10px] font-bold rounded-md">Leonardo AI (Daily Free Tokens)</span>
+                <span class="px-2.5 py-1 bg-pink-500/10 text-pink-400 text-[10px] font-bold rounded-md">Lexica Art Engine</span>
+              </div>
+            </div>
+          </div>
+          <div class="rounded-2xl overflow-hidden aspect-video border border-white/10 shadow-lg relative bg-gray-900">
+            <img src="https://images.unsplash.com/photo-1579783900882-c0d3dad7b119?auto=format&fit=crop&q=80&w=600" class="w-full h-full object-cover">
+          </div>
+        </div>
+
+        <!-- Stage Content 4 -->
+        <div x-show="activeStep === 4" class="grid grid-cols-1 lg:grid-cols-2 gap-8 items-center" style="display: none;">
+          <div class="space-y-4">
+            <span class="text-xs font-tech text-emerald-400 font-bold uppercase tracking-widest">Step 4: Ultimate Video Assembly</span>
+            <h3 class="text-2xl font-tech font-extrabold text-white">Stitching Voiceovers, Video Clips & Effects</h3>
+            <p class="text-xs text-gray-300 leading-relaxed font-light">
+              Aap apne visual aur voice components ko ek unified free multi-track editor mein import kar ke cinematic auto-subtitles aur dynamic keyframe cuts generate kar sakte hain safely.
+            </p>
+            <div class="p-4 bg-white/5 rounded-xl border border-white/5 space-y-2">
+              <span class="text-[10px] uppercase font-tech text-gray-400 tracking-wider">Recommended Free Tools:</span>
+              <div class="flex flex-wrap gap-2">
+                <span class="px-2.5 py-1 bg-emerald-500/10 text-emerald-400 text-[10px] font-bold rounded-md">CapCut Desktop</span>
+                <span class="px-2.5 py-1 bg-emerald-500/10 text-emerald-400 text-[10px] font-bold rounded-md">DaVinci Resolve (Free Tier)</span>
+                <span class="px-2.5 py-1 bg-emerald-500/10 text-emerald-400 text-[10px] font-bold rounded-md">Clipchamp Pro Tool</span>
+              </div>
+            </div>
+          </div>
+          <div class="rounded-2xl overflow-hidden aspect-video border border-white/10 shadow-lg relative bg-gray-900">
+            <img src="https://images.unsplash.com/photo-1626814026160-2237a95fc5a0?auto=format&fit=crop&q=80&w=600" class="w-full h-full object-cover">
+          </div>
+        </div>
+
+      </div>
+
+    </div>
+  </section>
+
+  <!-- FREE AI TOOLS DIRECTORY -->
+  <section id="directory" class="py-24 max-w-7xl mx-auto px-6">
+    <div class="flex flex-col md:flex-row justify-between items-end mb-12 gap-6">
+      
+      <!-- Text Description -->
+      <div class="space-y-3 max-w-xl">
+        <div class="inline-flex items-center gap-1.5 bg-white/5 border border-white/10 rounded-full px-3 py-1 text-[10px] uppercase tracking-wider text-cyan-400 font-bold">
+          <i data-lucide="database" class="w-3.5 h-3.5"></i> Comprehensive Catalog
+        </div>
+        <h2 class="text-3xl md:text-4xl font-tech font-extrabold text-white">Free AI Tools Directory</h2>
+        <p class="text-xs text-gray-400 font-light">
+          Aap real-time search, filter aur categorization ka use kar ke exact free tools seconds mein dhoond sakte hain.
+        </p>
+      </div>
+
+      <!-- Live Search Box Inside Directory -->
+      <div class="w-full md:max-w-md relative">
+        <div class="absolute inset-y-0 left-4 flex items-center pointer-events-none text-gray-400">
+          <i data-lucide="search" class="w-4 h-4"></i>
+        </div>
+        <input 
+          type="text" 
+          placeholder="Search 250+ free tools (e.g. Chatbot, Voice, Art)..." 
+          x-model="searchQuery" 
+          class="w-full py-3.5 pl-12 pr-4 text-xs rounded-xl bg-white/5 hover:bg-white/10 focus:bg-white/10 focus:outline-none focus:ring-1 focus:ring-cyan-400 transition-all border border-white/10 text-white placeholder-gray-500 font-tech"
+        >
+      </div>
+    </div>
+
+    <!-- Category filter buttons -->
+    <div class="flex flex-wrap gap-2.5 mb-8 overflow-x-auto pb-2 custom-scrollbar">
+      <button @click="toolFilter = 'all'" :class="toolFilter === 'all' ? 'bg-white text-black font-extrabold' : 'bg-white/5 hover:bg-white/10 text-white font-medium'" class="px-5 py-2.5 rounded-xl text-xs uppercase tracking-widest font-tech transition-all">All Tools</button>
+      <button @click="toolFilter = 'text'" :class="toolFilter === 'text' ? 'bg-white text-black font-extrabold' : 'bg-white/5 hover:bg-white/10 text-white font-medium'" class="px-5 py-2.5 rounded-xl text-xs uppercase tracking-widest font-tech transition-all">Text & Writing</button>
+      <button @click="toolFilter = 'video'" :class="toolFilter === 'video' ? 'bg-white text-black font-extrabold' : 'bg-white/5 hover:bg-white/10 text-white font-medium'" class="px-5 py-2.5 rounded-xl text-xs uppercase tracking-widest font-tech transition-all">Video Creators</button>
+      <button @click="toolFilter = 'image'" :class="toolFilter === 'image' ? 'bg-white text-black font-extrabold' : 'bg-white/5 hover:bg-white/10 text-white font-medium'" class="px-5 py-2.5 rounded-xl text-xs uppercase tracking-widest font-tech transition-all">Graphics & Art</button>
+      <button @click="toolFilter = 'voice'" :class="toolFilter === 'voice' ? 'bg-white text-black font-extrabold' : 'bg-white/5 hover:bg-white/10 text-white font-medium'" class="px-5 py-2.5 rounded-xl text-xs uppercase tracking-widest font-tech transition-all">Voice & Audio</button>
+    </div>
+
+    <!-- Live Filterable Grid of AI Tools -->
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+
+      <!-- TOOL CARD 1 -->
+      <div 
+        x-show="(toolFilter === 'all' || toolFilter === 'image') && ('leonardo art generator'.includes(searchQuery.toLowerCase()))" 
+        class="p-6 rounded-2xl border transition-all duration-300 relative group flex flex-col justify-between"
+        :class="getCardBg()"
+      >
+        <div class="space-y-4">
+          <div class="flex justify-between items-start">
+            <span class="text-[10px] uppercase font-tech tracking-widest text-pink-400 bg-pink-500/10 px-2.5 py-1 rounded">Image Engine</span>
+            <button @click="toggleBookmark('Leonardo Image Generator')" class="text-gray-500 hover:text-cyan-400 transition">
+              <i data-lucide="bookmark" class="w-4 h-4"></i>
+            </button>
+          </div>
+          <div>
+            <h3 class="font-tech text-lg font-bold text-white group-hover:text-cyan-400 transition">Leonardo AI Art</h3>
+            <p class="text-xs text-gray-400 leading-relaxed font-light mt-2">
+              Free daily credits ke sath stunning hyper-realistic graphics, logos aur UI vector assets seconds mein generate karein.
+            </p>
+          </div>
+        </div>
+        <div class="pt-6 border-t border-white/5 mt-6 flex justify-between items-center">
+          <span class="text-[10px] font-tech font-bold text-emerald-400">150 Free Tokens/Day</span>
+          <a href="https://leonardo.ai" target="_blank" class="text-xs font-bold font-tech hover:underline flex items-center gap-1 text-white">
+            Launch Engine <i data-lucide="external-link" class="w-3 h-3"></i>
+          </a>
+        </div>
+      </div>
+
+      <!-- TOOL CARD 2 -->
+      <div 
+        x-show="(toolFilter === 'all' || toolFilter === 'text') && ('claude chat bot sonnet scripting'.includes(searchQuery.toLowerCase()))" 
+        class="p-6 rounded-2xl border transition-all duration-300 relative group flex flex-col justify-between"
+        :class="getCardBg()"
+      >
+        <div class="space-y-4">
+          <div class="flex justify-between items-start">
+            <span class="text-[10px] uppercase font-tech tracking-widest text-cyan-400 bg-cyan-500/10 px-2.5 py-1 rounded">Text Genius</span>
+            <button @click="toggleBookmark('Claude 3.5 Sonnet Writer')" class="text-gray-500 hover:text-cyan-400 transition">
+              <i data-lucide="bookmark" class="w-4 h-4"></i>
+            </button>
+          </div>
+          <div>
+            <h3 class="font-tech text-lg font-bold text-white group-hover:text-cyan-400 transition">Claude 3.5 Sonnet</h3>
+            <p class="text-xs text-gray-400 leading-relaxed font-light mt-2">
+              Blogging, SEO optimized articles aur flawless coding templates likhne ke liye sabsay accurate dynamic free model.
+            </p>
+          </div>
+        </div>
+        <div class="pt-6 border-t border-white/5 mt-6 flex justify-between items-center">
+          <span class="text-[10px] font-tech font-bold text-emerald-400">Free Limits Included</span>
+          <a href="https://claude.ai" target="_blank" class="text-xs font-bold font-tech hover:underline flex items-center gap-1 text-white">
+            Launch Engine <i data-lucide="external-link" class="w-3 h-3"></i>
+          </a>
+        </div>
+      </div>
+
+      <!-- TOOL CARD 3 -->
+      <div 
+        x-show="(toolFilter === 'all' || toolFilter === 'voice') && ('elevenlabs realistic tts speech voiceover'.includes(searchQuery.toLowerCase()))" 
+        class="p-6 rounded-2xl border transition-all duration-300 relative group flex flex-col justify-between"
+        :class="getCardBg()"
+      >
+        <div class="space-y-4">
+          <div class="flex justify-between items-start">
+            <span class="text-[10px] uppercase font-tech tracking-widest text-purple-400 bg-purple-500/10 px-2.5 py-1 rounded">Speech Lab</span>
+            <button @click="toggleBookmark('ElevenLabs Voice synthesizer')" class="text-gray-500 hover:text-cyan-400 transition">
+              <i data-lucide="bookmark" class="w-4 h-4"></i>
+            </button>
+          </div>
+          <div>
+            <h3 class="font-tech text-lg font-bold text-white group-hover:text-cyan-400 transition">ElevenLabs Voices</h3>
+            <p class="text-xs text-gray-400 leading-relaxed font-light mt-2">
+              Human-like high quality voiceovers instantly generate karein for high performance YouTube, Reels and TikTok videos.
+            </p>
+          </div>
+        </div>
+        <div class="pt-6 border-t border-white/5 mt-6 flex justify-between items-center">
+          <span class="text-[10px] font-tech font-bold text-emerald-400">10,000 Characters Free</span>
+          <a href="https://elevenlabs.io" target="_blank" class="text-xs font-bold font-tech hover:underline flex items-center gap-1 text-white">
+            Launch Engine <i data-lucide="external-link" class="w-3 h-3"></i>
+          </a>
+        </div>
+      </div>
+
+      <!-- TOOL CARD 4 -->
+      <div 
+        x-show="(toolFilter === 'all' || toolFilter === 'video') && ('capcut clip editor sub rendering'.includes(searchQuery.toLowerCase()))" 
+        class="p-6 rounded-2xl border transition-all duration-300 relative group flex flex-col justify-between"
+        :class="getCardBg()"
+      >
+        <div class="space-y-4">
+          <div class="flex justify-between items-start">
+            <span class="text-[10px] uppercase font-tech tracking-widest text-emerald-400 bg-emerald-500/10 px-2.5 py-1 rounded">Video Editor</span>
+            <button @click="toggleBookmark('CapCut Video Editor')" class="text-gray-500 hover:text-cyan-400 transition">
+              <i data-lucide="bookmark" class="w-4 h-4"></i>
+            </button>
+          </div>
+          <div>
+            <h3 class="font-tech text-lg font-bold text-white group-hover:text-cyan-400 transition">CapCut Desktop</h3>
+            <p class="text-xs text-gray-400 leading-relaxed font-light mt-2">
+              Auto subtitles generation, dynamic motion transition cuts aur complete visual cinematic effects ka high quality free software.
+            </p>
+          </div>
+        </div>
+        <div class="pt-6 border-t border-white/5 mt-6 flex justify-between items-center">
+          <span class="text-[10px] font-tech font-bold text-emerald-400">Unlimited Free Web App</span>
+          <a href="https://www.capcut.com" target="_blank" class="text-xs font-bold font-tech hover:underline flex items-center gap-1 text-white">
+            Launch Engine <i data-lucide="external-link" class="w-3 h-3"></i>
+          </a>
+        </div>
+      </div>
+
+      <!-- TOOL CARD 5 -->
+      <div 
+        x-show="(toolFilter === 'all' || toolFilter === 'image') && ('seaart stable diffusion graphics'.includes(searchQuery.toLowerCase()))" 
+        class="p-6 rounded-2xl border transition-all duration-300 relative group flex flex-col justify-between"
+        :class="getCardBg()"
+      >
+        <div class="space-y-4">
+          <div class="flex justify-between items-start">
+            <span class="text-[10px] uppercase font-tech tracking-widest text-pink-400 bg-pink-500/10 px-2.5 py-1 rounded">Image Engine</span>
+            <button @click="toggleBookmark('SeaArt Image Lab')" class="text-gray-500 hover:text-cyan-400 transition">
+              <i data-lucide="bookmark" class="w-4 h-4"></i>
+            </button>
+          </div>
+          <div>
+            <h3 class="font-tech text-lg font-bold text-white group-hover:text-cyan-400 transition">SeaArt AI</h3>
+            <p class="text-xs text-gray-400 leading-relaxed font-light mt-2">
+              Stable Diffusion prompt formats par chalta hai aur daily hundreds of cinematic generated outputs bilkul free provide karta hai.
+            </p>
+          </div>
+        </div>
+        <div class="pt-6 border-t border-white/5 mt-6 flex justify-between items-center">
+          <span class="text-[10px] font-tech font-bold text-emerald-400">Free Daily Credits</span>
+          <a href="https://www.seaart.ai" target="_blank" class="text-xs font-bold font-tech hover:underline flex items-center gap-1 text-white">
+            Launch Engine <i data-lucide="external-link" class="w-3 h-3"></i>
+          </a>
+        </div>
+      </div>
+
+      <!-- TOOL CARD 6 -->
+      <div 
+        x-show="(toolFilter === 'all' || toolFilter === 'voice') && ('ttsmaker simple speech text reader'.includes(searchQuery.toLowerCase()))" 
+        class="p-6 rounded-2xl border transition-all duration-300 relative group flex flex-col justify-between"
+        :class="getCardBg()"
+      >
+        <div class="space-y-4">
+          <div class="flex justify-between items-start">
+            <span class="text-[10px] uppercase font-tech tracking-widest text-purple-400 bg-purple-500/10 px-2.5 py-1 rounded">Speech Lab</span>
+            <button @click="toggleBookmark('TTSMaker Speech Pro')" class="text-gray-500 hover:text-cyan-400 transition">
+              <i data-lucide="bookmark" class="w-4 h-4"></i>
+            </button>
+          </div>
+          <div>
+            <h3 class="font-tech text-lg font-bold text-white group-hover:text-cyan-400 transition">TTSMaker Engine</h3>
+            <p class="text-xs text-gray-400 leading-relaxed font-light mt-2">
+              Unlimited character limits ke sath multiple languages (Urdu, Hindi, English) natural voice conversions perform karein.
+            </p>
+          </div>
+        </div>
+        <div class="pt-6 border-t border-white/5 mt-6 flex justify-between items-center">
+          <span class="text-[10px] font-tech font-bold text-emerald-400">100% Free / No Limits</span>
+          <a href="https://ttsmaker.com" target="_blank" class="text-xs font-bold font-tech hover:underline flex items-center gap-1 text-white">
+            Launch Engine <i data-lucide="external-link" class="w-3 h-3"></i>
+          </a>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- VIDEO TUTORIALS PLAYLIST & INTEGRATED PLAYER -->
+  <section id="video-player-section" class="py-24 border-t border-b border-white/5 bg-black/60">
+    <div class="max-w-7xl mx-auto px-6">
+      
+      <div class="text-center max-w-2xl mx-auto mb-16 space-y-4">
+        <div class="inline-flex items-center gap-1.5 bg-white/5 border border-white/10 rounded-full px-3 py-1 text-[10px] uppercase tracking-wider text-cyan-400 font-bold">
+          <i data-lucide="youtube" class="w-3.5 h-3.5"></i> Video Sharing Hub
+        </div>
+        <h2 class="text-3xl md:text-4xl font-tech font-extrabold text-white">Featured Video Guides & Tutorials</h2>
+        <p class="text-xs text-gray-400 leading-relaxed font-light">
+          Choose a tutorial from the playlist sidebar on the right to load into the main screen. Step-by-step masterclasses directly accessible inside.
+        </p>
+      </div>
+
+      <!-- Main Video Platform Structure -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+        
+        <!-- Left Side: Interactive Main Player Frame -->
+        <div class="lg:col-span-8 space-y-6">
+          <div class="relative aspect-video rounded-3xl overflow-hidden border border-white/10 shadow-2xl bg-gray-900 flex items-center justify-center">
+            <!-- Simulated High Fidelity YouTube Embed Player with absolute positioning -->
+            <iframe 
+              :src="currentVideo.url" 
+              class="absolute inset-0 w-full h-full" 
+              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" 
+              allowfullscreen
+            ></iframe>
+          </div>
+          
+          <div class="space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-4">
+              <span class="text-xs font-tech font-bold text-cyan-400 uppercase tracking-widest" x-text="currentVideo.creator">TECHVISION AI</span>
+              <div class="flex gap-2 items-center text-xs text-gray-400">
+                <span x-text="currentVideo.views">12.4K views</span>
+                <span>•</span>
+                <span x-text="currentVideo.duration">08:42 min duration</span>
+              </div>
+            </div>
+            
+            <h3 class="text-2xl font-tech font-extrabold text-white" x-text="currentVideo.title">How to Build an AI Avatar under 5 Minutes (Free Tool Tutorial)</h3>
+            <p class="text-xs text-gray-300 leading-relaxed font-light" x-text="currentVideo.desc">
+              Learn how to generate premium digital speaking avatars for free using current generative web engines. Completely step-by-step guide for beginners.
+            </p>
+
+            <!-- Video Engagement Area -->
+            <div class="flex items-center gap-3 pt-4 border-t border-white/5">
+              <button @click="triggerToast('You liked this video tutorial!')" class="p-2.5 bg-white/5 hover:bg-white/10 rounded-xl transition text-xs font-tech font-bold text-white flex items-center gap-1.5 border border-white/10">
+                <i data-lucide="thumbs-up" class="w-4 h-4 text-cyan-400"></i> Like Guide
+              </button>
+              <button @click="triggerToast('Video shared to clipboard!')" class="p-2.5 bg-white/5 hover:bg-white/10 rounded-xl transition text-xs font-tech font-bold text-white flex items-center gap-1.5 border border-white/10">
+                <i data-lucide="share-2" class="w-4 h-4 text-cyan-400"></i> Share Tutorial
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Side: Vertical Playlist Directory -->
+        <div class="lg:col-span-4 space-y-4">
+          <h4 class="font-tech text-xs uppercase tracking-widest text-gray-400 font-bold mb-3 flex items-center gap-2">
+            <span class="w-2 h-2 rounded-full bg-cyan-400"></span> Tutorial Playlist (3 Videos Available)
+          </h4>
+
+          <div class="space-y-3 max-h-[480px] overflow-y-auto pr-2 custom-scrollbar">
+            
+            <!-- Video Item 1 (Active trigger bound) -->
+            <button 
+              @click="currentVideo = {
+                title: 'How to Build an AI Avatar under 5 Minutes (Free Tool Tutorial)',
+                url: 'https://www.youtube.com/embed/dQw4w9WgXcQ',
+                creator: 'TechVision AI',
+                views: '12.4K views',
+                duration: '08:42',
+                desc: 'Learn how to generate premium digital speaking avatars for free using current generative web engines. Completely step-by-step guide for beginners.'
+              }"
+              :class="currentVideo.title.includes('Avatar') ? 'border-cyan-500 bg-white/10' : 'border-white/5 bg-white/5 hover:bg-white/10'"
+              class="w-full p-4 rounded-2xl border text-left flex gap-4 transition duration-300 group"
+            >
+              <div class="w-20 h-16 rounded-xl bg-gray-900 flex-shrink-0 overflow-hidden relative">
+                <img src="https://images.unsplash.com/photo-1542751371-adc38448a05e?auto=format&fit=crop&q=80&w=200" class="w-full h-full object-cover">
+                <span class="absolute bottom-1 right-1 bg-black text-[9px] text-white font-bold px-1 rounded">08:42</span>
+              </div>
+              <div>
+                <h5 class="text-xs font-bold text-white leading-snug line-clamp-2 group-hover:text-cyan-400 transition font-tech">AI Avatar Generation free tutorial</h5>
+                <p class="text-[10px] text-gray-400 mt-1">TechVision AI</p>
+              </div>
+            </button>
+
+            <!-- Video Item 2 -->
+            <button 
+              @click="currentVideo = {
+                title: 'Text-To-Video Generator Platforms: Professional Free Masterclass',
+                url: 'https://www.youtube.com/embed/dQw4w9WgXcQ',
+                creator: 'Synthesia Pro Hacks',
+                views: '24.9K views',
+                duration: '14:20',
+                desc: 'A complete overview of premium text-to-video tools that require zero-budget. Perfect for dynamic content creators looking to monetize on TikTok and Shorts.'
+              }"
+              :class="currentVideo.title.includes('Text-To-Video') ? 'border-cyan-500 bg-white/10' : 'border-white/5 bg-white/5 hover:bg-white/10'"
+              class="w-full p-4 rounded-2xl border text-left flex gap-4 transition duration-300 group"
+            >
+              <div class="w-20 h-16 rounded-xl bg-gray-900 flex-shrink-0 overflow-hidden relative">
+                <img src="https://images.unsplash.com/photo-1536240478700-b869070f9279?auto=format&fit=crop&q=80&w=200" class="w-full h-full object-cover">
+                <span class="absolute bottom-1 right-1 bg-black text-[9px] text-white font-bold px-1 rounded">14:20</span>
+              </div>
+              <div>
+                <h5 class="text-xs font-bold text-white leading-snug line-clamp-2 group-hover:text-cyan-400 transition font-tech">Text-To-Video free engine workflows</h5>
+                <p class="text-[10px] text-gray-400 mt-1">Synthesia Pro Hacks</p>
+              </div>
+            </button>
+
+            <!-- Video Item 3 -->
+            <button 
+              @click="currentVideo = {
+                title: 'SEO AI Blogging Blueprint: Auto-generate high performance static blogs',
+                url: 'https://www.youtube.com/embed/dQw4w9WgXcQ',
+                creator: 'Nexus Editor Labs',
+                views: '45.1K views',
+                duration: '11:05',
+                desc: 'Learn how to generate fully responsive HTML static blogging websites in real time using AI coding assistants. Save hundreds of hosting fees.'
+              }"
+              :class="currentVideo.title.includes('Blogging') ? 'border-cyan-500 bg-white/10' : 'border-white/5 bg-white/5 hover:bg-white/10'"
+              class="w-full p-4 rounded-2xl border text-left flex gap-4 transition duration-300 group"
+            >
+              <div class="w-20 h-16 rounded-xl bg-gray-900 flex-shrink-0 overflow-hidden relative">
+                <img src="https://images.unsplash.com/photo-1499750310107-5fef28a66643?auto=format&fit=crop&q=80&w=200" class="w-full h-full object-cover">
+                <span class="absolute bottom-1 right-1 bg-black text-[9px] text-white font-bold px-1 rounded">11:05</span>
+              </div>
+              <div>
+                <h5 class="text-xs font-bold text-white leading-snug line-clamp-2 group-hover:text-cyan-400 transition font-tech">SEO AI Blogging Setup Guide</h5>
+                <p class="text-[10px] text-gray-400 mt-1">Nexus Editor Labs</p>
+              </div>
+            </button>
+
+          </div>
+        </div>
+
+      </div>
+
+    </div>
+  </section>
+
+  <!-- HIGH PERFORMANCE TECH BLOGGING JOURNAL -->
+  <section id="tech-blog" class="py-24 max-w-7xl mx-auto px-6">
+    <div class="flex flex-col md:flex-row justify-between items-baseline mb-16 gap-4">
+      <div class="space-y-3">
+        <div class="inline-flex items-center gap-1.5 bg-white/5 border border-white/10 rounded-full px-3 py-1 text-[10px] uppercase tracking-wider text-cyan-400 font-bold">
+          <i data-lucide="book-open" class="w-3.5 h-3.5"></i> Daily Intelligence Journal
+        </div>
+        <h2 class="text-3xl md:text-4xl font-tech font-extrabold text-white">Latest in AI & Tech Development</h2>
+      </div>
+      <a href="#" class="text-xs uppercase tracking-widest font-tech font-bold hover:text-cyan-400 border-b pb-1 transition" :class="getAccentBorder()">View All Articles</a>
+    </div>
+
+    <!-- Blog grid structure -->
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+      
+      <!-- Article Card 1 -->
+      <article class="group space-y-4 flex flex-col justify-between">
+        <div class="space-y-4">
+          <div class="aspect-video overflow-hidden rounded-2xl bg-gray-900 border border-white/10">
+            <img src="https://images.unsplash.com/photo-1620712943543-bcc4688e7485?auto=format&fit=crop&q=80&w=600" class="w-full h-full object-cover group-hover:scale-105 transition duration-500">
+          </div>
+          <div class="flex items-center justify-between text-[10px] uppercase font-tech text-gray-400">
+            <span>Aug 12, 2026</span>
+            <span class="text-cyan-400 font-bold">Artificial Intelligence</span>
+          </div>
+          <h3 class="font-tech text-lg font-bold text-white leading-tight group-hover:text-cyan-400 transition cursor-pointer" contenteditable="true" spellcheck="false">
+            How Stable Diffusion 2026 models are disrupting modern graphic design industries.
+          </h3>
+          <p class="text-xs text-gray-400 leading-relaxed font-light" contenteditable="true" spellcheck="false">
+            Learn about localized graphics processors that allow you to generate visual assets in under 1 second without premium API charges.
+          </p>
+        </div>
+        <button @click="triggerToast('Opening premium article read...')" class="text-xs font-bold font-tech text-white uppercase tracking-wider hover:underline flex items-center gap-1 pt-2">
+          Read Intel <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+        </button>
+      </article>
+
+      <!-- Article Card 2 -->
+      <article class="group space-y-4 flex flex-col justify-between">
+        <div class="space-y-4">
+          <div class="aspect-video overflow-hidden rounded-2xl bg-gray-900 border border-white/10">
+            <img src="https://images.unsplash.com/photo-1677442136019-21780efad99a?auto=format&fit=crop&q=80&w=600" class="w-full h-full object-cover group-hover:scale-105 transition duration-500">
+          </div>
+          <div class="flex items-center justify-between text-[10px] uppercase font-tech text-gray-400">
+            <span>July 29, 2026</span>
+            <span class="text-purple-400 font-bold">Voice Synthesis</span>
+          </div>
+          <h3 class="font-tech text-lg font-bold text-white leading-tight group-hover:text-cyan-400 transition cursor-pointer" contenteditable="true" spellcheck="false">
+            Natural voice pauses & emotional range integration in modern digital avatars.
+          </h3>
+          <p class="text-xs text-gray-400 leading-relaxed font-light" contenteditable="true" spellcheck="false">
+            A deep-dive investigation into neural audio libraries that can clone custom real human voices with only 30 seconds of speech input sample.
+          </p>
+        </div>
+        <button @click="triggerToast('Opening premium article read...')" class="text-xs font-bold font-tech text-white uppercase tracking-wider hover:underline flex items-center gap-1 pt-2">
+          Read Intel <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+        </button>
+      </article>
+
+      <!-- Article Card 3 -->
+      <article class="group space-y-4 flex flex-col justify-between">
+        <div class="space-y-4">
+          <div class="aspect-video overflow-hidden rounded-2xl bg-gray-900 border border-white/10">
+            <img src="https://images.unsplash.com/photo-1607604276583-eef5d076aa5f?auto=format&fit=crop&q=80&w=600" class="w-full h-full object-cover group-hover:scale-105 transition duration-500">
+          </div>
+          <div class="flex items-center justify-between text-[10px] uppercase font-tech text-gray-400">
+            <span>June 15, 2026</span>
+            <span class="text-pink-400 font-bold">Video Automation</span>
+          </div>
+          <h3 class="font-tech text-lg font-bold text-white leading-tight group-hover:text-cyan-400 transition cursor-pointer" contenteditable="true" spellcheck="false">
+            Auto-editing algorithms that cut video production workloads by up to 80%.
+          </h3>
+          <p class="text-xs text-gray-400 leading-relaxed font-light" contenteditable="true" spellcheck="false">
+            Explore newly introduced local video engines that auto-detect spoken errors, pause frames, and generate subtitles simultaneously.
+          </p>
+        </div>
+        <button @click="triggerToast('Opening premium article read...')" class="text-xs font-bold font-tech text-white uppercase tracking-wider hover:underline flex items-center gap-1 pt-2">
+          Read Intel <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+        </button>
+      </article>
+
+    </div>
+  </section>
+
+  <!-- RESPONSIVE AI NEWSLETTER FOOTER -->
+  <footer class="border-t border-white/10 bg-black/60 relative">
+    <div class="max-w-7xl mx-auto px-6 py-20 grid grid-cols-1 lg:grid-cols-2 gap-16">
+      
+      <!-- Left: Newsletter Info -->
+      <div class="space-y-6">
+        <h3 class="font-tech text-3xl font-extrabold text-white" contenteditable="true" spellcheck="false">Unlock AI Secrets Weekly</h3>
+        <p class="text-xs leading-relaxed text-gray-400 max-w-sm" contenteditable="true" spellcheck="false">
+          Receive newly launched premium free tools, dynamic code snippets, and custom workflow updates directly to your inbox. No spam.
+        </p>
+        <form @submit.prevent="triggerToast('Awesome! You have been subscribed successfully.')" class="flex max-w-md border-b border-white/20 pb-2">
+          <input type="email" placeholder="Your developer/creator email address" required class="bg-transparent border-none text-xs w-full focus:outline-none placeholder-gray-600 text-white font-tech">
+          <button type="submit" class="text-xs uppercase tracking-widest font-tech font-bold text-cyan-400 hover:text-white transition">Subscribe</button>
+        </form>
+      </div>
+
+      <!-- Right: Directories list links -->
+      <div class="grid grid-cols-2 md:grid-cols-3 gap-8 text-xs font-tech">
+        <div>
+          <h4 class="text-[10px] uppercase tracking-widest text-gray-500 mb-4 font-bold">Categories</h4>
+          <ul class="space-y-2">
+            <li><a href="#directory" class="text-gray-400 hover:text-white transition">Image Generation</a></li>
+            <li><a href="#directory" class="text-gray-400 hover:text-white transition">Text Copywriting</a></li>
+            <li><a href="#directory" class="text-gray-400 hover:text-white transition">Speech Tools</a></li>
+          </ul>
+        </div>
+        <div>
+          <h4 class="text-[10px] uppercase tracking-widest text-gray-500 mb-4 font-bold">Guides</h4>
+          <ul class="space-y-2">
+            <li><a href="#workflow" class="text-gray-400 hover:text-white transition">YouTube Monetization</a></li>
+            <li><a href="#workflow" class="text-gray-400 hover:text-white transition">AI Blog Optimization</a></li>
+            <li><a href="#workflow" class="text-gray-400 hover:text-white transition">No-Code APIs</a></li>
+          </ul>
+        </div>
+        <div class="col-span-2 md:col-span-1">
+          <h4 class="text-[10px] uppercase tracking-widest text-gray-500 mb-4 font-bold">Developer</h4>
+          <ul class="space-y-2">
+            <li><a href="#" class="text-gray-400 hover:text-white transition">Github Source</a></li>
+            <li><a href="#" class="text-gray-400 hover:text-white transition">Terms of Access</a></li>
+            <li><a href="#" class="text-gray-400 hover:text-white transition">Contact Nexus</a></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- Bottom copyrights area -->
+    <div class="border-t border-white/5 max-w-7xl mx-auto px-6 py-8 flex flex-col md:flex-row justify-between text-[10px] tracking-widest text-gray-500 font-tech uppercase gap-4">
+      <span contenteditable="true" spellcheck="false">© 2026 NexusAI Workspace Core Engine. All Rights Reserved.</span>
+      <span>Engineered for Maximum Speed & No-Budget Creative Operations.</span>
+    </div>
+  </footer>
+
+  <!-- USER BOOKMARKS MODAL SLIDE OUT -->
+  <div 
+    class="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex justify-end" 
+    x-show="showBookmarksModal" 
+    x-transition:enter="transition ease-out duration-300"
+    x-transition:enter-start="opacity-0"
+    x-transition:enter-end="opacity-100"
+    x-transition:leave="transition ease-in duration-300"
+    x-transition:leave-start="opacity-100"
+    x-transition:leave-end="opacity-0"
+    style="display: none;"
+  >
+    <div 
+      @click.away="showBookmarksModal = false" 
+      class="w-full max-w-md h-full bg-gray-950 border-l border-white/10 p-8 flex flex-col justify-between text-white"
+      x-transition:enter="transition ease-out duration-300 transform"
+      x-transition:enter-start="translate-x-full"
+      x-transition:enter-end="translate-x-0"
+      x-transition:leave="transition ease-in duration-300 transform"
+      x-transition:leave-start="translate-x-0"
+      x-transition:leave-end="translate-x-full"
+    >
+      <div class="space-y-8">
+        <div class="flex justify-between items-center border-b border-white/10 pb-4">
+          <h3 class="font-tech text-2xl font-extrabold">Saved AI Tools (<span x-text="savedCount"></span>)</h3>
+          <button @click="showBookmarksModal = false" class="p-2 bg-white/5 hover:bg-white/10 rounded-xl transition text-gray-400 hover:text-white">
+            <i data-lucide="x" class="w-5 h-5"></i>
+          </button>
+        </div>
+
+        <!-- Bookmarked tools items lists -->
+        <div class="space-y-6">
+          <template x-if="savedCount === 0">
+            <div class="text-center py-12 space-y-4">
+              <i data-lucide="bookmark" class="w-12 h-12 mx-auto text-gray-600"></i>
+              <p class="text-xs text-gray-400 font-light font-tech">Your bookmark list is currently empty. Click on bookmark icon on directory tool cards.</p>
+            </div>
+          </template>
+          
+          <template x-if="savedCount > 0">
+            <div class="space-y-4">
+              <div class="flex gap-4 items-center border-b border-white/5 pb-4">
+                <div class="w-12 h-12 bg-white/5 rounded-xl flex items-center justify-center border border-white/10">
+                  <i data-lucide="sparkles" class="w-5 h-5 text-cyan-400"></i>
+                </div>
+                <div class="flex-grow">
+                  <h4 class="font-tech font-bold text-xs">Saved Creative Engine Tool</h4>
+                  <p class="text-[10px] text-cyan-400 font-tech">Status: Ready to Launch</p>
+                </div>
+                <button @click="savedCount = 0; triggerToast('Cleared Saved Bookmarks')" class="text-xs text-red-400 hover:text-red-500 underline font-tech">Clear</button>
+              </div>
+            </div>
+          </template>
+        </div>
+      </div>
+
+      <div class="space-y-4" x-show="savedCount > 0">
+        <p class="text-[10px] text-gray-500 font-tech">Bookmark templates store temporarily locally to allow seamless workflows.</p>
+        <button @click="triggerToast('Redirecting to your batch workbench dashboard...'); showBookmarksModal = false;" class="w-full bg-cyan-400 text-black text-xs uppercase tracking-widest font-extrabold py-4 rounded-xl hover:bg-cyan-300 transition font-tech">
+          Open Saved Workbench
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Lucide Icons Rendering Script -->
+  <script>
+    lucide.createIcons();
+    document.addEventListener("DOMContentLoaded", () => {
+      lucide.createIcons();
+    });
+  </script>
+</body>
+</html>
